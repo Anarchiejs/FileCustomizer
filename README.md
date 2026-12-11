@@ -2,7 +2,7 @@
 
 Personnalise la **structure** de l'Explorateur de fichiers Windows 11 (pas l'esthétique) : volet de navigation, Accès rapide, « Ce PC », options d'affichage, menu contextuel. L'utilisateur **déclare** ce qu'il veut dans un fichier de config (ou dans l'interface) ; un petit démon l'**applique et le maintient** quand Windows ou une application le défait.
 
-> **État : les 3 phases sont livrées** (F1–F5, démon, CLI, helper élevé, interface, installateur). **Testé en conditions réelles** le 2026-10-03 sur Windows 11 25H2 (26200.9457) : installé avec l'installateur, globalement fonctionnel (détails dans [docs/TESTING.md](docs/TESTING.md#test-en-conditions-réelles)). Ce qui n'a pas pu être vérifié est listé honnêtement dans [Limites connues](#limites-connues).
+> **État : les 3 phases sont livrées** (F1–F5, démon, CLI, helper élevé, interface, installateur). La version du code, **0.2.1**, n'a **pas été testée en conditions réelles** et n'est **pas publiée** (pas de tag ni de release v0.2.1 ; la dernière release publiée est la **v0.2.0**). Le seul test en conditions réelles documenté portait sur la **v0.1.0**, le 2026-10-03 sur Windows 11 25H2 (26200.9457) : installée avec l'installateur, globalement fonctionnelle (détails dans [docs/TESTING.md](docs/TESTING.md#test-en-conditions-réelles)). Ce qui n'a pas pu être vérifié est listé honnêtement dans [Limites connues](#limites-connues).
 
 ## Principes
 
@@ -171,7 +171,7 @@ Guid « Ce PC » : variantes `Local*` (Documents `{f42ee2d3-…}`, Téléchargem
 
 ## Limites connues
 
-- **Test en conditions réelles** ([compte rendu](docs/TESTING.md#test-en-conditions-réelles)) : globalement fonctionnel. Vérifiés un à un : les valeurs de `LaunchTo` (1 Ce PC, 2 Accueil, 3 Téléchargements, 4 = dossier du fournisseur cloud principal, pas forcément OneDrive : Proton Drive ici) et le changement de profil sur un vrai `WM_DEVICECHANGE`. Reste non confirmé : le rafraîchissement d'une fenêtre Explorateur déjà ouverte.
+- **Test en conditions réelles** ([compte rendu](docs/TESTING.md#test-en-conditions-réelles)) : celui de la **v0.1.0** (2026-10-03), globalement fonctionnel. La v0.2.1 n'a pas été testée en conditions réelles ; la dernière release publiée est la v0.2.0. Vérifiés un à un sur la v0.1.0 : les valeurs de `LaunchTo` (1 Ce PC, 2 Accueil, 3 Téléchargements, 4 = dossier du fournisseur cloud principal, pas forcément OneDrive : Proton Drive ici) et le changement de profil sur un vrai `WM_DEVICECHANGE`. Reste non confirmé : le rafraîchissement d'une fenêtre Explorateur déjà ouverte.
 - **Interface** : son WebView2 est requis (présent sur Windows 11).
 - **Réseau, Linux (WSL), OneDrive** : Réseau/Linux ne portent pas `System.IsPinnedToNameSpaceTree` ici, OneDrive est absent. Non implémenté (règle : pas de clé non vérifiée).
 - **Ordre des nœuds du volet** : non fait (`SortOrderIndex` existe mais son effet n'est pas validé).

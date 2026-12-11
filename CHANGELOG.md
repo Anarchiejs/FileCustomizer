@@ -4,6 +4,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [0.2.1] — 2026-10-04
 
+Version du code, non publiée (pas de tag ni de release v0.2.1 ; la dernière release publiée est la v0.2.0) et non testée en conditions réelles. Le seul test en conditions réelles documenté concerne la v0.1.0 (voir `docs/TESTING.md`).
+
 Corrections issues des deux audits suivants.
 
 ### Corrigé (troisième audit)

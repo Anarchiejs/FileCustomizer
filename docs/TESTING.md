@@ -32,6 +32,8 @@ Tests d'intégration sur les vrais binaires, chacun dans un `FILECUSTOMIZER_HOME
 | Version | 0.1.0, installée avec `FileCustomizer-Setup-0.1.0.exe` |
 | Résultat | **globalement fonctionnel** |
 
+C'est le seul test en conditions réelles documenté ; il concerne la version 0.1.0. La v0.2.1 n'a pas été testée en conditions réelles. La dernière release publiée est la v0.2.0 (pas de tag ni de release v0.2.1).
+
 Ce test valide la chaîne complète en usage réel : installation, démarrage du démon par la tâche planifiée, interface et application de la configuration dans l'Explorateur.
 
 Ce qu'il ne couvre pas : les points de la checklist ci-dessous n'ont pas tous été cochés un à un. Restent à confirmer : le rafraîchissement d'une fenêtre Explorateur déjà ouverte et le cycle de désinstallation avec restauration. Un problème constaté plus tard doit être ajouté ici avec la build Windows concernée.
