@@ -580,12 +580,14 @@ fn cmd_restore(o: &Opts) -> u8 {
     code
 }
 
-fn print_detection(d: &[TweakDetection]) {
+fn print_detection(d: &[TweakDetection], untested_forced: bool) {
     for t in d {
         let state = if !t.requested {
             "non demandé"
-        } else if !t.tested_on_build {
+        } else if !t.tested_on_build && !untested_forced {
             "NON VALIDÉ sur cette build (désactivé)"
+        } else if !t.tested_on_build {
+            "NON VALIDÉ sur cette build (forcé par allow_untested_builds)"
         } else if t.items.iter().all(|i| i.status == ItemStatus::Ok) {
             "conforme"
         } else if t.meta.needs_elevation {
@@ -650,7 +652,7 @@ fn cmd_status(o: &Opts) -> u8 {
         }
     }
     let d = s.detect(&res.effective);
-    print_detection(&d);
+    print_detection(&d, res.effective.general.allow_untested_builds);
     0
 }
 

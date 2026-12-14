@@ -10,8 +10,14 @@ La table vit dans `crates/core/src/compat.rs`. Un tweak n'est appliqué automati
 | `thispc-folders` | 26100–26299 | 2026-10-03 sur **26200.9457** | Écriture/restauration HKLM réelles, natif + WOW6432Node (Objets 3D). Effet visuel non constaté. |
 | `explorer-view` | 26100–26299 | 2026-10-03 sur **26200.9457** | Écriture/relecture/restauration réelles (`HideFileExt`, `LaunchTo`). Valeurs `LaunchTo` 1–4 constatées (4 = fournisseur cloud principal). |
 | `context-menu` | 26100–26299 | 2026-10-03 sur **26200.9457** | Vue HKCR fusionnée vérifiée : `LegacyDisable` s'ajoute aux valeurs d'origine ; `InprocServer32` vide ; `Blocked`. Effet visuel non constaté. |
+| `navpane` | 26300 | 2026-12-14 sur **26300.10251** | Nœud masqué par son nom (`iCloud Drive`) et par CLSID ; absent d'une nouvelle fenêtre, présent dans une fenêtre déjà ouverte ; `restore` remet 1. Démon : dérive corrigée, conflit détecté. |
+| `quick-access` | 26300 | 2026-12-14 sur **26300.10251** | Liste blanche : seul le dossier de test est désépinglé, `restore` le ré-épingle. |
+| `explorer-view` | 26300 | 2026-12-14 sur **26300.10251** | `HideFileExt` 1 → 0 → 1, `LaunchTo` absent → 1 → supprimé. |
+| `context-menu` | 26300 | 2026-12-14 sur **26300.10251** | `LegacyDisable` posé sur `Directory\shell\find` puis retiré. Effet visuel non constaté. |
 
 **Découverte de validation** : `HKCU\Software\Microsoft\Windows\CurrentVersion\Policies` est en *lecture seule* pour l'utilisateur (ACL : SYSTEM et Administrateurs en contrôle total) — d'où l'élévation pour `NoDrives`.
+
+`thispc-drives` et `thispc-folders` ne sont pas déclarés pour 26300 : le helper élevé (invite UAC) n'y a pas été essayé.
 
 26100 est déclarée par analogie (même base de code que 26200) : à confirmer sur une machine 24H2 avant de s'y fier.
 
