@@ -55,9 +55,11 @@ jobs:
           $sha = '9c73c3bae7ed48d44112a0f48e66742c00090bdb5bef71d9d3c056c66e97b732'
           Invoke-WebRequest $url -OutFile innosetup.exe
           if ((Get-FileHash innosetup.exe -Algorithm SHA256).Hash.ToLower() -ne $sha) { throw 'empreinte Inno Setup inattendue' }
-          Start-Process innosetup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/ALLUSERS', '/DIR=C:\InnoSetup' -Wait
-          # Sans /ALLUSERS, l'installateur d'Inno Setup 6.7 demande « pour tous ou pour moi » et la tâche reste bloquée (6 h, 2026-12-14).
-          if (-not (Test-Path 'C:\InnoSetup\ISCC.exe')) { throw 'Inno Setup ne s''est pas installé' }
+          # Attendre le seul processus de l'installateur : `Start-Process -Wait` attend aussi ses descendants
+          # et la tâche est restée bloquée (6 h puis 15 min, 2026-12-14). Même commande vérifiée en local : moins de 10 s.
+          $p = Start-Process innosetup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/CURRENTUSER', '/DIR=C:\InnoSetup', '/LOG=C:\InnoSetup-setup.log' -PassThru
+          if (-not $p.WaitForExit(300000)) { Get-Content C:\InnoSetup-setup.log -ErrorAction SilentlyContinue; throw 'installation d''Inno Setup trop longue' }
+          if (-not (Test-Path 'C:\InnoSetup\ISCC.exe')) { Get-Content C:\InnoSetup-setup.log -ErrorAction SilentlyContinue; throw 'Inno Setup ne s''est pas installé' }
           & 'C:\InnoSetup\ISCC.exe' installer\FileCustomizer.iss
           if ($LASTEXITCODE -ne 0) { throw "ISCC a échoué ($LASTEXITCODE)" }
 
