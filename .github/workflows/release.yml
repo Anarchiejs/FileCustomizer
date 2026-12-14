@@ -50,17 +50,15 @@ jobs:
       - name: Installateur (Inno Setup)
         timeout-minutes: 15
         run: |
-          # Version figée et empreinte vérifiée (publiée par jrsoftware) : pas de paquet tiers non épinglé.
-          $url = 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe'
-          $sha = '9c73c3bae7ed48d44112a0f48e66742c00090bdb5bef71d9d3c056c66e97b732'
-          Invoke-WebRequest $url -OutFile innosetup.exe
-          if ((Get-FileHash innosetup.exe -Algorithm SHA256).Hash.ToLower() -ne $sha) { throw 'empreinte Inno Setup inattendue' }
-          # Attendre le seul processus de l'installateur : `Start-Process -Wait` attend aussi ses descendants
-          # et la tâche est restée bloquée (6 h puis 15 min, 2026-12-14). Même commande vérifiée en local : moins de 10 s.
-          $p = Start-Process innosetup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/CURRENTUSER', '/DIR=C:\InnoSetup', '/LOG=C:\InnoSetup-setup.log' -PassThru
-          if (-not $p.WaitForExit(300000)) { Get-Content C:\InnoSetup-setup.log -ErrorAction SilentlyContinue; throw 'installation d''Inno Setup trop longue' }
-          if (-not (Test-Path 'C:\InnoSetup\ISCC.exe')) { Get-Content C:\InnoSetup-setup.log -ErrorAction SilentlyContinue; throw 'Inno Setup ne s''est pas installé' }
-          & 'C:\InnoSetup\ISCC.exe' installer\FileCustomizer.iss
+          # L'installateur officiel épinglé (6.7.3) se bloque sur le runner avant même d'écrire son journal
+          # (3 essais le 2026-12-14), alors qu'il s'installe en quelques secondes sur un vrai PC.
+          # On prend donc Inno Setup 6 déjà présent sur le runner, sinon le paquet Chocolatey (vérifié par
+          # sa somme de contrôle), comme pour la v0.2.0. La version utilisée est affichée.
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; if ($LASTEXITCODE -ne 0) { throw "choco a échoué ($LASTEXITCODE)" } }
+          if (-not (Test-Path $iscc)) { throw "ISCC introuvable : $iscc" }
+          (Get-Item $iscc).VersionInfo.ProductVersion
+          & $iscc installer\FileCustomizer.iss
           if ($LASTEXITCODE -ne 0) { throw "ISCC a échoué ($LASTEXITCODE)" }
 
       - name: Somme de contrôle
