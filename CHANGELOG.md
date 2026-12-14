@@ -8,6 +8,11 @@ Version du code, non publiée (pas de tag ni de release v0.2.1 ; la dernière re
 
 Corrections issues des deux audits suivants.
 
+### Corrigé (essai réel du 2026-12-14, build 26300)
+- Windows 11 build 26300 validée pour le volet de navigation, l'Accès rapide, les options d'affichage et le menu contextuel (« Ce PC » reste non validé sur cette build).
+- Un nœud du volet nommé avec une espace insécable dans le registre (`iCloud Drive`) est trouvé quand la configuration l'écrit avec une espace ordinaire.
+- `status` dit « forcé par allow_untested_builds » au lieu de « désactivé » pour un tweak appliqué sur une build non validée.
+
 ### Corrigé (troisième audit)
 - Installateur et `install.ps1` : l'ancien dossier d'installation par utilisateur (`%LOCALAPPDATA%\Programs\FileCustomizer`) n'est plus supprimé en administrateur (`DelTree`) mais avec les droits de l'utilisateur ; le script refuse s'il y trouve un lien ou une jonction.
 - L'interface n'écrase plus un `config.toml` invalide par les valeurs par défaut : l'enregistrement du formulaire est refusé, le fichier se corrige dans l'onglet « TOML avancé ».

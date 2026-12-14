@@ -47,6 +47,23 @@ Ce qu'il ne couvre pas : les points de la checklist ci-dessous n'ont pas tous é
 
 Piège : un shell lancé depuis une application empaquetée (MSIX, par ex. l'application de bureau Claude) voit un **HKCU virtualisé** — ses lectures et écritures ne sont pas celles du démon. Pour ces vérifications, lancer les commandes hors du conteneur (par ex. `Invoke-CimMethod Win32_Process Create`) ; un `filecustomizer stop` doit toujours garder le même `FILECUSTOMIZER_HOME` que le démon visé.
 
+### Essai réel du 2026-12-14 (v0.2.1, Windows 11 build 26300.10251)
+
+Fait par Claude Code sur la machine de l'auteur, binaires `target\release` de `main`, `FILECUSTOMIZER_HOME` isolé, commandes lancées hors du conteneur MSIX (voir le piège ci-dessus). Chaque section se termine par `restore`, état d'origine vérifié par `reg query`.
+
+| Point | Résultat |
+|---|---|
+| Build 26300 | Non validée par la v0.2.1 : tout était ignoré. Validée ici pour `navpane`, `quick-access`, `explorer-view` et `context-menu` (`compat.rs`). |
+| Nom de nœud | `"iCloud Drive" = "hide"` était « introuvable » : le registre écrit `iCloud\u00A0Drive` (espace insécable). Corrigé : les espaces Unicode sont comparées comme des espaces ordinaires. |
+| Fenêtre Explorateur déjà ouverte | **Ne se rafraîchit pas** : le nœud masqué y reste jusqu'à la prochaine fenêtre (ou `--restart-explorer`). Une nouvelle fenêtre ne l'affiche plus. |
+| Démon | Une seule instance sur deux lancements ; dérive remise à 0 en moins de 3 s ; 10 réécritures en 20 s → `CONFLIT` dans `status` ; 0 ms de CPU sur 30 s au repos, 3 threads, 3,1 Mo ; `stop` l'arrête. |
+| `explorer-view` | `HideFileExt` 1 → 0 → 1 ; `LaunchTo` absent → 1 → supprimé. |
+| `context-menu` | `LegacyDisable` posé sur `Directory\shell\find` puis retiré. |
+| `quick-access` | Liste blanche des 6 épingles réelles : seul le dossier de test est désépinglé ; `restore` le ré-épingle. |
+| `status` | Affichait « désactivé » pour un tweak forcé par `allow_untested_builds` ; dit maintenant « forcé ». |
+
+Non faits ce jour-là : « Ce PC » (helper élevé, invite UAC), profils et changement de lecteur, `TaskbarCreated`, l'interface, et le cycle installation, désinstallation puis restauration.
+
 ## Intégration manuelle (checklist)
 
 À faire avec `FILECUSTOMIZER_HOME=<dossier de test>` pour isoler config/backup/journaux. Le registre, lui, est bien réel : terminer par `filecustomizer restore`.

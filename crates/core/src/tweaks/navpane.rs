@@ -114,11 +114,17 @@ fn normalize_clsid(s: &str) -> Option<String> {
         .then(|| format!("{{{}}}", inner.to_lowercase()))
 }
 
+/// Nom comparable : minuscules, espaces Unicode (dont l'espace insécable d'« iCloud\u{a0}Drive »
+/// dans le registre) ramenées à une seule espace ordinaire.
+fn fold_name(s: &str) -> String {
+    s.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase()
+}
+
 fn resolve(ctx: &Ctx, name: &str, discovered: &mut Option<Vec<NavNode>>) -> Option<String> {
     if let Some(c) = normalize_clsid(name) {
         return Some(c);
     }
-    let lower = name.trim().to_lowercase();
+    let lower = fold_name(name);
     if let Some((c, _, _)) = KNOWN.iter().find(|(_, names, _)| names.contains(&lower.as_str())) {
         return Some((*c).to_string());
     }
@@ -130,8 +136,7 @@ fn resolve(ctx: &Ctx, name: &str, discovered: &mut Option<Vec<NavNode>>) -> Opti
     if discovered.is_none() {
         *discovered = discover_nodes(ctx.reg, ctx.shell).ok();
     }
-    let found =
-        discovered.as_ref()?.iter().find(|n| n.name.trim().to_lowercase() == lower).map(|n| n.clsid.to_lowercase());
+    let found = discovered.as_ref()?.iter().find(|n| fold_name(&n.name) == lower).map(|n| n.clsid.to_lowercase());
     if let Some(c) = ctx.node_cache {
         c.borrow_mut().insert(lower, found.clone());
     }
@@ -306,6 +311,21 @@ mod tests {
         let (mut b, mut g) = (BackupStore::in_memory(), ConflictGuard::new(5, 30));
         run(&cfg("[navigation_pane.nodes]\n\"Accueil\" = \"hide\""), &reg, &mut b, &mut g, false);
         assert_eq!(reg.get_value(&node_key(HOME), PIN_VALUE).unwrap(), Some(RegValue::Dword(0)));
+    }
+
+    #[test]
+    fn node_name_with_a_no_break_space_matches_a_plain_space() {
+        // Le registre d'iCloud nomme le nœud « iCloud\u{a0}Drive » (espace insécable).
+        let clsid = "{9905F03F-BF91-4D7E-A511-C6684B5C5F60}";
+        let key = RegKey::hkcu(CLSID_ROOT).child(clsid);
+        let reg = MockRegistry::new()
+            .with_key(RegKey::hklm(r"SOFTWARE\Classes\CLSID"))
+            .with_value(key.clone(), "", RegValue::Sz("iCloud\u{a0}Drive".into()))
+            .with_value(key, PIN_VALUE, RegValue::Dword(1));
+        let (mut b, mut g) = (BackupStore::in_memory(), ConflictGuard::new(5, 30));
+        run(&cfg("[navigation_pane.nodes]\n\"iCloud Drive\" = \"hide\""), &reg, &mut b, &mut g, false);
+        let k = node_key(&clsid.to_lowercase());
+        assert_eq!(reg.get_value(&k, PIN_VALUE).unwrap(), Some(RegValue::Dword(0)));
     }
 
     #[test]
