@@ -42,9 +42,19 @@ jobs:
         run: cargo test --workspace
 
       # Vulnérabilités connues (RustSec) dans les dépendances des deux espaces de travail.
-      - uses: taiki-e/install-action@861a07ce7084f55488e375df125cdc99bba60eb7 # v2
-        with:
-          tool: cargo-audit
+      # Binaire officiel de cargo-audit, téléchargé en PowerShell : taiki-e/install-action passe par bash,
+      # qui ne démarre plus sur certains runners Windows (actions/partner-runner-images#169).
+      - name: Installer cargo-audit
+        shell: pwsh
+        run: |
+          $v = '0.22.2'
+          $zip = Join-Path $env:RUNNER_TEMP 'cargo-audit.zip'
+          $dir = Join-Path $env:RUNNER_TEMP 'cargo-audit'
+          Invoke-WebRequest "https://github.com/rustsec/rustsec/releases/download/cargo-audit/v$v/cargo-audit-x86_64-pc-windows-msvc-v$v.zip" -OutFile $zip
+          Expand-Archive $zip -DestinationPath $dir -Force
+          $exe = Get-ChildItem $dir -Recurse -Filter cargo-audit.exe | Select-Object -First 1
+          if (-not $exe) { throw 'cargo-audit.exe introuvable dans l''archive' }
+          $exe.DirectoryName | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
 
       - name: Audit des dépendances
         run: |
