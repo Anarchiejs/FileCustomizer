@@ -14,10 +14,10 @@ La table vit dans `crates/core/src/compat.rs`. Un tweak n'est appliqué automati
 | `quick-access` | 26300 | 2026-12-14 sur **26300.10251** | Liste blanche : seul le dossier de test est désépinglé, `restore` le ré-épingle. |
 | `explorer-view` | 26300 | 2026-12-14 sur **26300.10251** | `HideFileExt` 1 → 0 → 1, `LaunchTo` absent → 1 → supprimé. |
 | `context-menu` | 26300 | 2026-12-14 sur **26300.10251** | `LegacyDisable` posé sur `Directory\shell\find` puis retiré. Effet visuel non constaté. |
+| `thispc-drives` | 26300 | 2026-12-15 sur **26300.10251** | `apply --elevate` (invite UAC) : `NoDrives` 1 → 9, le lecteur D disparaît d'une nouvelle fenêtre « Ce PC » ; `restore` (invite UAC) remet 1. |
+| `thispc-folders` | 26300 | 2026-12-15 sur **26300.10251** | `ThisPCPolicy` de Vidéos `Show` → `Hide` → `Show`, natif et 32 bits. Effet visuel non constaté : cette build n'affiche plus les dossiers dans « Ce PC ». |
 
 **Découverte de validation** : `HKCU\Software\Microsoft\Windows\CurrentVersion\Policies` est en *lecture seule* pour l'utilisateur (ACL : SYSTEM et Administrateurs en contrôle total) — d'où l'élévation pour `NoDrives`.
-
-`thispc-drives` et `thispc-folders` ne sont pas déclarés pour 26300 : le helper élevé (invite UAC) n'y a pas été essayé.
 
 26100 est déclarée par analogie (même base de code que 26200) : à confirmer sur une machine 24H2 avant de s'y fier.
 

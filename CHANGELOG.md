@@ -2,6 +2,11 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [Unreleased]
+
+### Corrigé
+- « Ce PC » (lecteurs et dossiers, helper élevé) validé sur Windows 11 build 26300 le 2026-12-15.
+
 ## [0.2.1] — 2026-12-14
 
 Testée en conditions réelles le 2026-12-14 sur Windows 11 build 26300 (voir `docs/TESTING.md`) : volet de navigation, Accès rapide, options d'affichage, menu contextuel et démon. Non testés en conditions réelles : « Ce PC » (helper élevé), l'interface et le cycle installation puis désinstallation.

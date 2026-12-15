@@ -62,7 +62,9 @@ Fait par Claude Code sur la machine de l'auteur, binaires `target\release` de `m
 | `quick-access` | Liste blanche des 6 épingles réelles : seul le dossier de test est désépinglé ; `restore` le ré-épingle. |
 | `status` | Affichait « désactivé » pour un tweak forcé par `allow_untested_builds` ; dit maintenant « forcé ». |
 
-Non faits ce jour-là : « Ce PC » (helper élevé, invite UAC), profils et changement de lecteur, `TaskbarCreated`, l'interface, et le cycle installation, désinstallation puis restauration.
+Le 2026-12-15, avec l'utilisateur pour les invites UAC : « Ce PC » par `apply --elevate` puis `restore` (deux invites) ; `NoDrives` 1 → 9 → 1, le lecteur D disparaît d'une nouvelle fenêtre ; `ThisPCPolicy` de Vidéos `Hide` puis `Show`, natif et 32 bits (cette build n'affiche plus les dossiers dans « Ce PC »).
+
+Non faits : profils et changement de lecteur, `TaskbarCreated`, l'interface à la main (son test automatique passe, 10/10), et le cycle installation, désinstallation puis restauration.
 
 ## Intégration manuelle (checklist)
 
